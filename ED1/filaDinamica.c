@@ -4,7 +4,7 @@
 #include <time.h>
 #include <stdlib.h>
 
-#define tamanho 50001
+#define MAX_VALOR 50001
 
 typedef struct no {
     int dado;
