@@ -129,7 +129,7 @@ int main(int argc, char *argv[]) {
                 inicializar(quantidade);
                 start = (double) clock();
                 for (i = 0; i < quantidade; i++) {
-                    p = obterDado(quantidade);
+                    p = obterDado();
                     inserir(p);
                     exibirDado(p);
                 }
