@@ -4,86 +4,52 @@
 
 #define MAX_VALOR 50000
 
+typedef struct No {
+    int dado;
+    struct No *prox;
+} No;
+
 typedef struct lista {
-    int *vetor;
-    int ultimo;
-    int capacidade;
+    No *inicio;
+    int tamanhoAtual;
 } Lista;
 
 Lista l;
 
+void inicializar();
+void liberarMemoria();
+int verificarVazia();
+int numeroAleatorio(int low, int high);
+int obterDado();
+void exibirDado(int p);
 void inserir(int p);
 int remover();
 void imprimir();
-int verificarCheia();
-int verificarVazia();
-void inicializar(int capacidade);
-void liberarMemoria();
 
-void inicializar(int capacidade) {
-    if (l.vetor != NULL) {
-        free(l.vetor);
-    }
-    l.vetor = (int *) malloc(capacidade * sizeof(int));
-    if (l.vetor == NULL) {
-        printf("Erro ao alocar memoria!\n");
-        exit(1);
-    }
-    l.ultimo = 0;
-    l.capacidade = capacidade;
+void inicializar() {
+    liberarMemoria();
+    l.inicio = NULL;
+    l.tamanhoAtual = 0;
 }
 
 void liberarMemoria() {
-    if (l.vetor != NULL) {
-        free(l.vetor);
-        l.vetor = NULL;
+    No *atual = l.inicio;
+    No *proximo;
+    while (atual != NULL) {
+        proximo = atual->prox;
+        free(atual);
+        atual = proximo;
     }
-    l.ultimo = 0;
-    l.capacidade = 0;
-}
-
-void inserir(int p) {
-    if (!verificarCheia()) {
-        l.vetor[l.ultimo] = p;
-        l.ultimo++;
-    } else {
-        printf("Nao eh possivel inserir elemento na lista pois ela estah cheia\n");
-    }
-}
-
-int remover() {
-    if (!verificarVazia()) {
-        int aux = l.vetor[0];
-        for (int i = 0; i < l.ultimo - 1; i++) {
-            l.vetor[i] = l.vetor[i + 1];
-        }
-        l.ultimo--;
-        return aux;
-    } else {
-        printf("A lista estah vazia.\n");
-        return 0;
-    }
-}
-
-void imprimir() {
-    if (!verificarVazia()) {
-        for (int i = 0; i < l.ultimo; i++) {
-            printf("%d ", l.vetor[i]);
-        }
-    } else {
-        printf("A lista estah vazia.\n");
-    }
-}
-
-int verificarCheia() {
-    return (l.ultimo == l.capacidade);
+    l.inicio = NULL;
+    l.tamanhoAtual = 0;
 }
 
 int verificarVazia() {
-    return (l.ultimo == 0);
+    return (l.inicio == NULL);
 }
 
 int numeroAleatorio(int low, int high) {
+    if (high <= low) return low;
     double d = (double) rand() / ((double) RAND_MAX + 1.0);
     int k = (int)(d * (high - low + 1));
     return low + k;
@@ -97,11 +63,80 @@ void exibirDado(int p) {
     printf("\nElemento: %i", p);
 }
 
+void inserir(int p) {
+    No *novo = (No *) malloc(sizeof(No));
+    if (novo == NULL) {
+        printf("Erro ao alocar memoria!\n");
+        return;
+    }
+    novo->dado = p;
+    novo->prox = NULL;
+
+    // Sorteia uma posicao valida entre 0 e l.tamanhoAtual
+    int pos = numeroAleatorio(0, l.tamanhoAtual);
+
+    if (pos == 0) {
+        novo->prox = l.inicio;
+        l.inicio = novo;
+    } else {
+        No *atual = l.inicio;
+        for (int i = 0; i < pos - 1; i++) {
+            atual = atual->prox;
+        }
+        novo->prox = atual->prox;
+        atual->prox = novo;
+    }
+
+    l.tamanhoAtual++;
+}
+
+int remover() {
+    if (!verificarVazia()) {
+        int pos = numeroAleatorio(0, l.tamanhoAtual - 1);
+        No *removido;
+        int aux;
+
+        if (pos == 0) {
+            removido = l.inicio;
+            aux = removido->dado;
+            l.inicio = removido->prox;
+        } else {
+            No *atual = l.inicio;
+            for (int i = 0; i < pos - 1; i++) {
+                atual = atual->prox;
+            }
+            removido = atual->prox;
+            aux = removido->dado;
+            atual->prox = removido->prox;
+        }
+
+        free(removido);
+        l.tamanhoAtual--;
+        return aux;
+    } else {
+        printf("A lista estah vazia.\n");
+        return 0;
+    }
+}
+
+void imprimir() {
+    if (!verificarVazia()) {
+        No *atual = l.inicio;
+        while (atual != NULL) {
+            printf("%d ", atual->dado);
+            atual = atual->prox;
+        }
+    } else {
+        printf("A lista estah vazia.\n");
+    }
+}
+
 int main(int argc, char *argv[]) {
     int opcao, p, i, quantidade;
     double start, finish, elapsed;
 
-    l.vetor = NULL;
+    l.inicio = NULL;
+    l.tamanhoAtual = 0;
     srand(time(NULL));
 
     printf("Digite a quantidade de elementos para testar: ");
@@ -112,7 +147,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    inicializar(quantidade);
+    inicializar();
 
     do {
         printf("\n     MENU");
@@ -126,7 +161,7 @@ int main(int argc, char *argv[]) {
 
         switch (opcao) {
             case 1:
-                inicializar(quantidade);
+                inicializar();
                 start = (double) clock();
                 for (i = 0; i < quantidade; i++) {
                     p = obterDado();
@@ -139,7 +174,7 @@ int main(int argc, char *argv[]) {
                 break;
 
             case 2:
-                inicializar(quantidade);
+                inicializar();
                 for (i = 0; i < quantidade; i++) {
                     p = obterDado();
                     inserir(p);
@@ -155,7 +190,7 @@ int main(int argc, char *argv[]) {
                 break;
 
             case 3:
-                inicializar(quantidade);
+                inicializar();
                 for (i = 0; i < quantidade; i++) {
                     p = obterDado();
                     inserir(p);
@@ -168,7 +203,7 @@ int main(int argc, char *argv[]) {
                 break;
 
             case 4:
-                inicializar(quantidade);
+                inicializar();
                 printf("\nLista reinicializada.");
                 break;
 
