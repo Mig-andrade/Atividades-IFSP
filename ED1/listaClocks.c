@@ -19,10 +19,17 @@ void imprimir();
 int verificarCheia();
 int verificarVazia();
 void inicializar();
+int numeroAleatorio(int low, int high);
 
 void inserir(int p) {
 	if(!verificarCheia()) {
-		l.vetor[l.ultimo] = p;
+		int pos, i;
+		pos = numeroAleatorio(0, l.ultimo);
+		for(i = l.ultimo; i > pos; i--) {
+			l.vetor[i] = l.vetor[i - 1];
+		}
+		
+		l.vetor[pos] = p;
 		l.ultimo++;
 	} else {
 		printf("Nao eh possivel inserir elemento na lista pois ela estah cheia");
@@ -31,11 +38,15 @@ void inserir(int p) {
 
 int remover() {
 	if(!verificarVazia()) {
-		int aux, i;
-		aux = l.vetor[0];
-		for(i = 0; i < l.ultimo - 1; i++) {
+		int aux, pos, i;
+		// Sorteia uma posicao valida entre 0 e l.ultimo - 1
+		pos = numeroAleatorio(0, l.ultimo - 1);
+		aux = l.vetor[pos];
+		
+		for(i = pos; i < l.ultimo - 1; i++) {
 			l.vetor[i] = l.vetor[i + 1];
 		}
+		
 		l.ultimo--;
 		return aux;
 	}
@@ -44,7 +55,6 @@ int remover() {
 		return 0;
 	}
 }
-
 
 void imprimir() {
 	int i;
@@ -75,9 +85,10 @@ void inicializar() {
 }
 
 int numeroAleatorio(int low, int high) {
+    if (high <= low) return low;
     int k;
     double d;
-    d = (double) rand () / ((double) tamanho + 1);
+    d = (double) rand() / ((double) RAND_MAX + 1.0);
     k = d * (high - low + 1);
     return low + k;
 }
@@ -94,6 +105,8 @@ double start, finish, elapsed;
 
 int main(int argc, char *argv[]) {
 	int opcao, p, i, quantidade;
+	srand(time(NULL)); 
+	
 	printf("Digite a quantidade de elementos para testar: ");
 	scanf("%d", &quantidade);
 	inicializar();
@@ -158,4 +171,5 @@ int main(int argc, char *argv[]) {
 		}
 		
 	} while(opcao != 5);
+    return 0;
 }
