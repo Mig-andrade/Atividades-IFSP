@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <time.h>
 
+#define MAX_VALOR 50000
+
 typedef struct pilha {
     int *vetor;
     int topo;
@@ -84,8 +86,8 @@ int numeroAleatorio(int low, int high) {
     return low + k;
 }
 
-int obterDado(int limite) {
-    return numeroAleatorio(0, limite);
+int obterDado() {
+    return numeroAleatorio(0, MAX_VALOR);
 }
 
 void exibirDado(int p) {
@@ -124,7 +126,7 @@ int main(int argc, char *argv[]) {
                 inicializar(quantidade);
                 start = (double) clock();
                 for (i = 0; i < quantidade; i++) {
-                    p = obterDado(quantidade);
+                    p = obterDado();
                     inserir(p);
                     exibirDado(p);
                 }
@@ -136,7 +138,7 @@ int main(int argc, char *argv[]) {
             case 2:
                 inicializar(quantidade);
                 for (i = 0; i < quantidade; i++) {
-                    p = obterDado(quantidade);
+                    p = obterDado();
                     inserir(p);
                 }
                 start = (double) clock();
@@ -152,7 +154,7 @@ int main(int argc, char *argv[]) {
             case 3:
                 inicializar(quantidade);
                 for (i = 0; i < quantidade; i++) {
-                    p = obterDado(quantidade);
+                    p = obterDado();
                     inserir(p);
                 }
                 start = (double) clock();
